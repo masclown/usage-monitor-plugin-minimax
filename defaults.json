@@ -130,6 +130,18 @@
               { "path": "$.total_token", "target": "total_token", "transform": "parseNumber" },
               { "path": "$.cache_hit_percent", "target": "cache_hit_percent", "transform": "parsePercent" }
             ]
+          },
+          {
+            "itemsPath": "$.date_model_usage",
+            "mode": "seriesPivot",
+            "orientation": "categoriesOuter",
+            "nestedItems": "models",
+            "target": "model_daily",
+            "itemFields": [
+              { "path": "$.input_token", "target": "input_token", "transform": "parseNumber", "elementType": "double" },
+              { "path": "$.output_token", "target": "output_token", "transform": "parseNumber", "elementType": "double" },
+              { "path": "$.cache_read_token", "target": "cache_read_token", "transform": "parseNumber", "elementType": "double" }
+            ]
           }
         ]
       },
@@ -243,8 +255,7 @@
             "display": "i18n:plugin.MiniMax.group.lineDaily",
             "fields": [
               { "fieldName": "daily_token_date", "role": "Meta" },
-              { "fieldName": "daily_token_value", "role": "Value" },
-              { "fieldName": "daily_cache_hit_value", "role": "Value" }
+              { "fieldName": "daily_token_value", "role": "Value" }
             ]
           }
         ]
@@ -258,7 +269,6 @@
           "seriesNamesField": "model_daily_series_names",
           "valuesMatrixField": "model_daily_matrix",
           "unit": "tokens",
-          "colors": ["#0C70F3", "#60B3FE", "#A0DCFD"],
           "dataGroups": [
             { "id": "mm.stacked.tokens", "display": "i18n:plugin.MiniMax.group.stackedTokens", "fields": [
               { "fieldName": "input_token", "role": "Value" },
