@@ -21,7 +21,7 @@
   "plugin.MiniMax.group.barVideo": "Video Bonus",
   "plugin.MiniMax.group.lineDaily": "Daily Tokens",
   "plugin.MiniMax.group.stackedTokens": "Daily Token Split",
-  "plugin.MiniMax.group.heatmapCache": "Cache Hit",
+  "plugin.MiniMax.group.heatmapCache": "Daily Token Usage",
   "plugin.MiniMax.group.numberCumulative": "Total Usage",
   "plugin.MiniMax.group.numberPeak": "Daily Peak",
   "plugin.MiniMax.group.numberActiveDays": "Active Days",

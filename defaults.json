@@ -245,7 +245,7 @@
           "mode": "Period",
           "position": "TopRight",
           "interaction": "Button",
-          "timeRanges": ["Last7Days", "Last30Days"],
+          "timeRanges": ["Last7Days", "Last15Days", "Last30Days"],
           "default": "Last30Days"
         },
         "tooltip": { "fields": ["__date__", "daily_token_value", "daily_cache_hit_value"] },
@@ -312,7 +312,10 @@
             { "fieldName": "used_tokens", "role": "Value" },
             { "fieldName": "usage_ranking_percent", "role": "Meta" }
           ] },
-          { "id": "mm.number.peak", "display": "i18n:plugin.MiniMax.group.numberPeak", "fields": [{ "fieldName": "most_active_token", "role": "Value" }] },
+          { "id": "mm.number.peak", "display": "i18n:plugin.MiniMax.group.numberPeak", "fields": [
+            { "fieldName": "most_active_token", "role": "Value" },
+            { "fieldName": "most_active_date", "role": "Meta" }
+          ] },
           { "id": "mm.number.active_days", "display": "i18n:plugin.MiniMax.group.numberActiveDays", "fields": [
             { "fieldName": "active_days", "role": "Value" },
             { "fieldName": "total_days", "role": "Upper" }
