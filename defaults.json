@@ -175,6 +175,14 @@
     "renderKinds": ["subscriptionTitle", "primaryBar", "weeklyBar", "videoProgress", "summary", "ranking", "credits"],
     "primaryMetric": "five_hour_used_percent",
     "collapseVisibleParts": ["limitBars"],
+    "trayTooltip": {
+      "rows": [
+        { "fieldName": "__provider_name__" },
+        { "fieldName": "five_hour_used_percent" },
+        { "fieldName": "weekly_used_percent", "separatorAfter": true },
+        { "fieldName": "__refresh_countdown__" }
+      ]
+    },
     "heatMapTiers": [
       { "minTokens": 0, "colorHex": "#f3f4f6" },
       { "minTokens": 1, "colorHex": "#ffe7e2" },
