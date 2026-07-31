@@ -202,7 +202,7 @@
     "charts": [
       {
         "chartId": "mm.chart.usage_bar",
-        "display": "i18n:plugin.MiniMax.chart.usage_bar",
+        "display": "i18n:plugin.MiniMax.chart.quotaUsage",
         "kind": "Bar",
         "defaultOrder": 1,
         "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.bar.5h" },
@@ -211,7 +211,7 @@
         "dataGroups": [
           {
             "id": "mm.bar.5h",
-            "display": "i18n:plugin.MiniMax.group.bar5h",
+            "display": "i18n:plugin.MiniMax.group.quota5h",
             "fields": [
               { "fieldName": "five_hour_used_percent", "role": "Value" },
               { "fieldName": "five_hour_upper_limit", "role": "Upper" },
@@ -221,7 +221,7 @@
           },
           {
             "id": "mm.bar.weekly",
-            "display": "i18n:plugin.MiniMax.group.barWeekly",
+            "display": "i18n:plugin.MiniMax.group.quotaWeekly",
             "fields": [
               { "fieldName": "weekly_used_percent", "role": "Value" },
               { "fieldName": "weekly_upper_limit", "role": "Upper" },
@@ -231,7 +231,7 @@
           },
           {
             "id": "mm.bar.video",
-            "display": "i18n:plugin.MiniMax.group.barVideo",
+            "display": "i18n:plugin.MiniMax.group.quotaVideo",
             "fields": [
               { "fieldName": "video_quota", "role": "Value" },
               { "fieldName": "video_quota_limit", "role": "Upper" },
@@ -246,7 +246,7 @@
       },
       {
         "chartId": "mm.chart.daily_line",
-        "display": "i18n:plugin.MiniMax.chart.daily_line",
+        "display": "i18n:plugin.MiniMax.chart.tokenTrend",
         "kind": "Line",
         "defaultOrder": 3,
         "slicer": {
@@ -260,7 +260,32 @@
         "dataGroups": [
           {
             "id": "mm.line.daily_tokens",
-            "display": "i18n:plugin.MiniMax.group.lineDaily",
+            "display": "i18n:plugin.MiniMax.group.dailyTokenLine",
+            "fields": [
+              { "fieldName": "daily_token_date", "role": "Meta" },
+              { "fieldName": "daily_token_value", "role": "Value" }
+            ]
+          }
+        ]
+      },
+      {
+        "chartId": "mm.chart.daily_token_curve",
+        "display": "i18n:plugin.MiniMax.chart.dailyTokenCurve",
+        "kind": "Curve",
+        "defaultOrder": 4,
+        "slicer": {
+          "mode": "Period",
+          "position": "TopRight",
+          "interaction": "Button",
+          "timeRanges": ["Last7Days", "Last15Days", "Last30Days"],
+          "default": "Last30Days"
+        },
+        "tooltip": { "fields": ["__date__", "daily_token_value"] },
+        "colors": ["#4D6BFE"],
+        "dataGroups": [
+          {
+            "id": "mm.curve.daily_tokens",
+            "display": "i18n:plugin.MiniMax.group.dailyTokenLine",
             "fields": [
               { "fieldName": "daily_token_date", "role": "Meta" },
               { "fieldName": "daily_token_value", "role": "Value" }
@@ -270,7 +295,7 @@
       },
         {
           "chartId": "mm.chart.daily_tokens_stacked",
-          "display": "i18n:plugin.MiniMax.chart.daily_tokens_stacked",
+          "display": "i18n:plugin.MiniMax.chart.dailyToken",
           "kind": "StackedBar",
           "defaultOrder": 5,
           "categoriesField": "model_daily_categories",
@@ -278,7 +303,7 @@
           "valuesMatrixField": "model_daily_matrix",
           "unit": "tokens",
           "dataGroups": [
-            { "id": "mm.stacked.tokens", "display": "i18n:plugin.MiniMax.group.stackedTokens", "fields": [
+            { "id": "mm.stacked.tokens", "display": "i18n:plugin.MiniMax.group.dailyTokenStacked", "fields": [
               { "fieldName": "input_token", "role": "Value" },
               { "fieldName": "output_token", "role": "Value" },
               { "fieldName": "cache_read_token", "role": "Value" },
@@ -289,7 +314,7 @@
         },
         {
           "chartId": "mm.chart.cache_heatmap",
-          "display": "i18n:plugin.MiniMax.chart.cache_heatmap",
+          "display": "i18n:plugin.MiniMax.chart.cacheHeatmap",
           "kind": "HeatMap",
         "defaultOrder": 4,
         "tooltip": { "fields": ["__date__", "daily_cache_hit_value", "daily_token_value"] },
@@ -300,7 +325,7 @@
         "dataGroups": [
           {
             "id": "mm.heatmap.cache",
-            "display": "i18n:plugin.MiniMax.group.heatmapCache",
+            "display": "i18n:plugin.MiniMax.group.cacheHeatmap",
             "queryRange": { "type": "LastDays", "days": 90 },
             "fields": [
               { "fieldName": "daily_cache_hit_date", "role": "Meta" },
@@ -312,23 +337,23 @@
       },
       {
         "chartId": "mm.chart.remaining_number",
-        "display": "i18n:plugin.MiniMax.chart.remaining_number",
+        "display": "i18n:plugin.MiniMax.chart.overview",
         "kind": "Number",
         "defaultOrder": 2,
         "dataGroups": [
-          { "id": "mm.number.cumulative", "display": "i18n:plugin.MiniMax.group.numberCumulative", "fields": [
+          { "id": "mm.number.cumulative", "display": "i18n:plugin.MiniMax.group.cumulative", "fields": [
             { "fieldName": "used_tokens", "role": "Value" },
             { "fieldName": "usage_ranking_percent", "role": "Meta" }
           ] },
-          { "id": "mm.number.peak", "display": "i18n:plugin.MiniMax.group.numberPeak", "fields": [
+          { "id": "mm.number.peak", "display": "i18n:plugin.MiniMax.group.peak", "fields": [
             { "fieldName": "most_active_token", "role": "Value" },
             { "fieldName": "most_active_date", "role": "Meta" }
           ] },
-          { "id": "mm.number.active_days", "display": "i18n:plugin.MiniMax.group.numberActiveDays", "fields": [
+          { "id": "mm.number.active_days", "display": "i18n:plugin.MiniMax.group.activeDays", "fields": [
             { "fieldName": "active_days", "role": "Value" },
             { "fieldName": "total_days", "role": "Upper" }
           ] },
-          { "id": "mm.number.remaining", "display": "i18n:plugin.MiniMax.group.numberRemaining", "fields": [{ "fieldName": "remaining_credits", "role": "Value" }] }
+          { "id": "mm.number.remaining", "display": "i18n:plugin.MiniMax.group.remaining", "fields": [{ "fieldName": "remaining_credits", "role": "Value" }] }
         ]
       }
     ]
