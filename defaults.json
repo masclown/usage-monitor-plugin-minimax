@@ -6,7 +6,9 @@
   "meta": {
     "version": "2.0.0",
     "author": "UsageMonitor",
-    "description": "Query MiniMax Token Plan usage (5h / weekly windows)"
+    "description": "Query MiniMax Token Plan usage (5h / weekly windows)",
+    "iconUrl": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Light.png",
+    "iconUrlDark": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Dark.png"
   },
   "loginConfig": {
     "loginUrl": "https://platform.minimaxi.com",
