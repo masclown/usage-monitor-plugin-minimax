@@ -149,6 +149,16 @@
               { "path": "$.output_token", "target": "output_token", "transform": "parseNumber", "elementType": "double" },
               { "path": "$.cache_read_token", "target": "cache_read_token", "transform": "parseNumber", "elementType": "double" }
             ]
+          },
+          {
+            "itemsPath": "$.date_model_usage",
+            "mode": "seriesPivot",
+            "orientation": "categoriesOuter",
+            "nestedItems": "models",
+            "target": "daily_token",
+            "itemFields": [
+              { "path": "$.total_token", "target": "daily_token_value", "transform": "parseNumber", "elementType": "double" }
+            ]
           }
         ]
       },
@@ -181,6 +191,8 @@
     "computed": [
       { "target": "video_used_count", "op": "subtract", "operands": ["video_total_count", "five_hour_video_remaining"] },
       { "target": "weekly_video_used", "op": "subtract", "operands": ["weekly_video_total", "weekly_video_remaining"] },
+      { "target": "video_quota", "op": "coalesce", "operands": ["video_used_count"], "whenPresent": "video_used_count" },
+      { "target": "video_quota_limit", "op": "coalesce", "operands": ["video_total_count"], "whenPresent": "video_total_count" },
       { "target": "subscription_tier", "op": "coalesce", "operands": ["subscription_raw"], "whenPresent": "subscription_raw" },
       { "target": "subscription_active", "op": "constant", "value": true, "whenPresent": "subscription_raw" },
       { "target": "monthly_token_usage", "op": "sumDailyStats", "column": "token_total", "window": "monthToDate" },
@@ -267,6 +279,10 @@
         "display": "i18n:plugin.MiniMax.chart.dailyTokenCurve",
         "kind": "Curve",
         "defaultOrder": 4,
+        "categoriesField": "daily_token_categories",
+        "seriesNamesField": "daily_token_series_names",
+        "valuesMatrixField": "daily_token_matrix",
+        "unit": "tokens",
         "slicer": {
           "mode": "Period",
           "position": "TopRight",
@@ -278,7 +294,10 @@
         "colors": ["#4D6BFE"],
         "dataGroups": [
           {
-            "id": "sdk.template.dailyTokens"
+            "id": "sdk.template.dailyTokens",
+            "fields": [
+              { "fieldName": "daily_token_value", "role": "Value" }
+            ]
           }
         ]
       },
