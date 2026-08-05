@@ -24,7 +24,6 @@
   },
   "configFields": [
     { "key": "ApiKey", "displayName": "i18n:plugin.MiniMax.field.ApiKey.name", "fieldType": "Password", "isRequired": false, "placeholder": "i18n:plugin.MiniMax.field.ApiKey.placeholder" },
-    { "key": "Cookie", "displayName": "i18n:plugin.MiniMax.field.Cookie.name", "fieldType": "Password", "isRequired": false, "placeholder": "i18n:plugin.MiniMax.field.Cookie.placeholder" },
     { "key": "Region", "displayName": "i18n:plugin.MiniMax.field.Region.name", "fieldType": "Select", "isRequired": false, "defaultValue": "CN", "options": [ "CN", "Global" ] },
     { "key": "Show5hBar", "displayName": "i18n:plugin.MiniMax.field.Show5hBar.name", "fieldType": "Boolean", "isRequired": false, "defaultValue": "true" },
     { "key": "ShowWeeklyBar", "displayName": "i18n:plugin.MiniMax.field.ShowWeeklyBar.name", "fieldType": "Boolean", "isRequired": false, "defaultValue": "true" },
@@ -97,25 +96,31 @@
         ]
       },
       {
+        "urlMatch": "cycle_audio_resource_package",
+        "mode": "http",
+        "method": "GET",
+        "urlTemplate": "https://www.minimaxi.com/v1/api/openplatform/charge/combo/cycle_audio_resource_package?biz_line=2&cycle_type=3&resource_package_type=7",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": [
+          { "path": "$.current_subscribe.current_subscribe_end_time_ts", "target": "subscription_end_at", "transform": "fromUnixMs" }
+        ]
+      },
+      {
         "urlMatch": "usage_summary",
         "fields": [
           { "path": "$.total_days", "target": "total_days", "transform": "parseNumber" },
           { "path": "$.active_days", "target": "active_days", "transform": "parseNumber" },
-          { "path": "$.usage_ranking_percent", "target": "usage_ranking_percent", "transform": "parseNumber" },
-          { "path": "$.total_token_consumed", "target": "used_tokens_text", "transform": "identity" },
-          { "path": "$.most_active_day.date", "target": "most_active_date" },
-          { "path": "$.most_active_day.token_count", "target": "most_active_token", "transform": "parseFormattedToken" },
-          { "path": "$.most_active_day.token_count", "target": "most_active_token_text", "transform": "identity" }
+          { "path": "$.usage_ranking_percent", "target": "usage_ranking_percent", "transform": "parseNumber" }
         ],
         "arrays": [
           {
             "itemsPath": "$.date_model_usage",
             "mode": "parallel",
             "itemFields": [
-              { "path": "$.date", "target": "daily_token_dates", "elementType": "string" },
-              { "path": "$.total_token", "target": "daily_token_values", "elementType": "long" },
-              { "path": "$.total_token", "target": "mini_series:mm.daily.tokens", "elementType": "long" },
-              { "path": "$.cache_hit_percent", "target": "daily_cache_hit_percents", "transform": "parsePercent", "elementType": "double" }
+              { "path": "$.total_token", "target": "mini_series:mm.daily.tokens", "elementType": "long" }
             ]
           },
           {
@@ -151,22 +156,39 @@
         "urlMatch": "token_plan_credit",
         "fields": [
           { "path": "$.remaining_credits", "target": "remaining_credits", "transform": "parseNumber" },
-          { "path": "$.total_credits", "target": "total_credits", "transform": "parseNumber" }
+          { "path": "$.total_credits", "target": "total_credits", "transform": "parseNumber" },
+          { "path": "$.balance_breakdown.total_balance", "target": "balance_amount", "transform": "parseNumber" }
+        ],
+        "arrays": [
+          {
+            "itemsPath": "$.balance_breakdown.buckets",
+            "mode": "objects",
+            "target": "balance_breakdown",
+            "itemFields": [
+              { "literalValue": "subscription", "target": "quota_type" },
+              { "path": "$.order_id_prefix", "target": "display_name", "transform": "trim" },
+              { "path": "$.balance", "target": "remaining", "transform": "parseNumber" },
+              { "path": "$.expire_time_ms", "target": "expires_at", "transform": "fromUnixMs" }
+            ]
+          }
         ]
       }
     ],
     "aggregates": [
-      { "urlMatch": "usage_summary", "itemsPath": "$.date_model_usage", "op": "weightedAvg", "valuePath": "$.cache_hit_percent", "valueTransform": "parsePercent", "weightPath": "$.total_token", "target": "cache_hit_percent" }
+      { "urlMatch": "usage_summary", "itemsPath": "$.date_model_usage", "op": "weightedAvg", "valuePath": "$.cache_hit_percent", "valueTransform": "parsePercent", "weightPath": "$.total_token", "target": "cache_hit_percent" },
+      { "urlMatch": "usage_summary", "itemsPath": "$.date_model_usage", "op": "sum", "valuePath": "$.total_token", "valueTransform": "parseNumber", "target": "used_tokens" }
     ],
     "computed": [
       { "target": "video_used_count", "op": "subtract", "operands": ["video_total_count", "five_hour_video_remaining"] },
       { "target": "weekly_video_used", "op": "subtract", "operands": ["weekly_video_total", "weekly_video_remaining"] },
-      { "target": "subscription_type", "op": "splitBefore", "operands": ["subscription_raw"], "separators": "·・•", "whenPresent": "subscription_raw" },
-      { "target": "subscription_tier", "op": "splitAfter", "operands": ["subscription_raw"], "separators": "·・•", "whenPresent": "subscription_raw" },
-      { "target": "subscription_type", "op": "constant", "value": "Token Plan", "whenPresent": "subscription_raw", "onlyIfAbsent": true },
-      { "target": "subscription_title", "op": "coalesce", "operands": ["subscription_tier"] },
+      { "target": "subscription_tier", "op": "coalesce", "operands": ["subscription_raw"], "whenPresent": "subscription_raw" },
       { "target": "subscription_active", "op": "constant", "value": true, "whenPresent": "subscription_raw" },
-      { "target": "most_active_day", "op": "template", "template": "{most_active_date} ({most_active_token_text})", "whenPresent": "most_active_date" }
+      { "target": "monthly_token_usage", "op": "sumDailyStats", "column": "token_total", "window": "monthToDate" },
+      { "target": "window_token_1d", "op": "sumDailyStats", "column": "token_total", "window": "1d" },
+      { "target": "window_token_7d", "op": "sumDailyStats", "column": "token_total", "window": "7d" },
+      { "target": "window_token_30d", "op": "sumDailyStats", "column": "token_total", "window": "30d" },
+      { "target": "total_cost", "op": "sumRequestDetail", "column": "cost" },
+      { "target": "monthly_cost", "op": "sumRequestDetail", "column": "cost", "aggregate": "month" }
     ],
     "dom": [
       { "tool": "jsFunction", "source": "() => { const els=Array.from(document.querySelectorAll('span,div,p')); const cands=els.map(x=>(x.textContent||'').trim()).filter(t=>t.length>0 && t.length<40 && (t.indexOf('·')>=0||t.indexOf('・')>=0) && (/Plan/.test(t)||t.indexOf('会员')>=0)); if(cands.length===0) return null; cands.sort((a,b)=>a.length-b.length); return cands[0]; }", "target": "subscription_raw" }
@@ -195,7 +217,6 @@
     ],
     "baseInfo": {
       "fields": [
-        { "fieldName": "subscription_type", "role": "Meta" },
         { "fieldName": "subscription_tier", "role": "Meta" },
         { "fieldName": "account_display_name", "role": "Meta" },
         { "fieldName": "five_hour_reset_at", "role": "Reset" }
@@ -212,37 +233,13 @@
         "colorTiers": { "ref": "global:usage-tier-default" },
         "dataGroups": [
           {
-            "id": "mm.bar.5h",
-            "display": "i18n:plugin.MiniMax.group.quota5h",
-            "fields": [
-              { "fieldName": "five_hour_used_percent", "role": "Value" },
-              { "fieldName": "five_hour_upper_limit", "role": "Upper" },
-              { "fieldName": "five_hour_lower_limit", "role": "Lower" },
-              { "fieldName": "five_hour_reset_at", "role": "Reset" }
-            ]
+            "id": "sdk.template.quota5h"
           },
           {
-            "id": "mm.bar.weekly",
-            "display": "i18n:plugin.MiniMax.group.quotaWeekly",
-            "fields": [
-              { "fieldName": "weekly_used_percent", "role": "Value" },
-              { "fieldName": "weekly_upper_limit", "role": "Upper" },
-              { "fieldName": "weekly_lower_limit", "role": "Lower" },
-              { "fieldName": "weekly_reset_at", "role": "Reset" }
-            ]
+            "id": "sdk.template.quotaWeekly"
           },
           {
-            "id": "mm.bar.video",
-            "display": "i18n:plugin.MiniMax.group.quotaVideo",
-            "fields": [
-              { "fieldName": "video_quota", "role": "Value" },
-              { "fieldName": "video_quota_limit", "role": "Upper" },
-              { "fieldName": "five_hour_reset_at", "role": "Reset" }
-            ],
-            "colorTiers": {
-              "thresholds": [0, 1, 2, 3],
-              "colors": ["#9E9E9E", "#2196F3", "#FFC107", "#F44336"]
-            }
+            "id": "sdk.template.videoQuota"
           }
         ]
       },
@@ -261,12 +258,7 @@
         "tooltip": { "fields": ["__date__", "daily_token_value", "daily_cache_hit_value"] },
         "dataGroups": [
           {
-            "id": "mm.line.daily_tokens",
-            "display": "i18n:plugin.MiniMax.group.dailyTokenLine",
-            "fields": [
-              { "fieldName": "daily_token_date", "role": "Meta" },
-              { "fieldName": "daily_token_value", "role": "Value" }
-            ]
+            "id": "sdk.template.dailyTokens"
           }
         ]
       },
@@ -286,12 +278,7 @@
         "colors": ["#4D6BFE"],
         "dataGroups": [
           {
-            "id": "mm.curve.daily_tokens",
-            "display": "i18n:plugin.MiniMax.group.dailyTokenLine",
-            "fields": [
-              { "fieldName": "daily_token_date", "role": "Meta" },
-              { "fieldName": "daily_token_value", "role": "Value" }
-            ]
+            "id": "sdk.template.dailyTokens"
           }
         ]
       },
@@ -326,8 +313,7 @@
         },
         "dataGroups": [
           {
-            "id": "mm.heatmap.cache",
-            "display": "i18n:plugin.MiniMax.group.cacheHeatmap",
+            "id": "sdk.template.heatmap",
             "queryRange": { "type": "LastDays", "days": 90 },
             "fields": [
               { "fieldName": "daily_cache_hit_date", "role": "Meta" },
@@ -343,19 +329,9 @@
         "kind": "Number",
         "defaultOrder": 2,
         "dataGroups": [
-          { "id": "mm.number.cumulative", "display": "i18n:plugin.MiniMax.group.cumulative", "fields": [
-            { "fieldName": "used_tokens", "role": "Value" },
-            { "fieldName": "usage_ranking_percent", "role": "Meta" }
-          ] },
-          { "id": "mm.number.peak", "display": "i18n:plugin.MiniMax.group.peak", "fields": [
-            { "fieldName": "most_active_token", "role": "Value" },
-            { "fieldName": "most_active_date", "role": "Meta" }
-          ] },
-          { "id": "mm.number.active_days", "display": "i18n:plugin.MiniMax.group.activeDays", "fields": [
-            { "fieldName": "active_days", "role": "Value" },
-            { "fieldName": "total_days", "role": "Upper" }
-          ] },
-          { "id": "mm.number.remaining", "display": "i18n:plugin.MiniMax.group.remaining", "fields": [{ "fieldName": "remaining_credits", "role": "Value" }] }
+          { "id": "sdk.template.cumulativeUsage" },
+          { "id": "sdk.template.activeDays" },
+          { "id": "sdk.template.creditsBalance" }
         ]
       }
     ]
@@ -376,8 +352,8 @@
         "tooltip": { "fields": ["__provider_name__", "five_hour_used_percent", "weekly_used_percent", "__refresh_countdown__"] },
         "colorTiers": { "ref": "global:usage-tier-default" },
         "dataGroups": [
-          { "id": "mm.taskbar.5h", "display": "i18n:plugin.MiniMax.group.taskbar5h", "fields": [{ "fieldName": "five_hour_used_percent", "role": "Value" }] },
-          { "id": "mm.taskbar.weekly", "display": "i18n:plugin.MiniMax.group.taskbarWeekly", "fields": [{ "fieldName": "weekly_used_percent", "role": "Value" }] }
+          { "id": "sdk.template.quota5h" },
+          { "id": "sdk.template.quotaWeekly" }
         ]
       },
       {
@@ -387,8 +363,8 @@
         "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.taskbar.5h" },
         "tooltip": { "fields": ["__provider_name__", "five_hour_used_percent", "weekly_used_percent", "__refresh_countdown__"] },
         "dataGroups": [
-          { "id": "mm.taskbar.5h", "display": "i18n:plugin.MiniMax.group.taskbar5h", "fields": [{ "fieldName": "five_hour_used_percent", "role": "Value" }] },
-          { "id": "mm.taskbar.weekly", "display": "i18n:plugin.MiniMax.group.taskbarWeekly", "fields": [{ "fieldName": "weekly_used_percent", "role": "Value" }] }
+          { "id": "sdk.template.quota5h" },
+          { "id": "sdk.template.quotaWeekly" }
         ]
       },
       {
