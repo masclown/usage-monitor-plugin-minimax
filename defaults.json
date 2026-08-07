@@ -10,6 +10,12 @@
     "iconUrl": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Light.png",
     "iconUrlDark": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Dark.png"
   },
+  "metadata": {
+    "supportedBuckets": [ "day", "week", "month" ],
+    "fallbackBucket": "day",
+    "supportedTables": [ 1 ],
+    "availableSlicerFields": [ "model_name" ]
+  },
   "loginConfig": {
     "loginUrl": "https://platform.minimaxi.com",
     "cookieDomainFilters": [ "minimaxi.com", "api.minimaxi.com", "api.minimax.io" ],
