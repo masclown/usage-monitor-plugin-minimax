@@ -22,6 +22,12 @@
   "plugin.MiniMax.group.miniDailyTokens": "Daily Token Trend",
   "plugin.MiniMax.group.cacheHeatmap": "Daily Token Usage",
 
+  "plugin.MiniMax.group.taskbar5h": "5h Quota",
+  "plugin.MiniMax.group.taskbarWeekly": "Weekly Quota",
+  "plugin.MiniMax.series.inputToken": "Input Tokens",
+  "plugin.MiniMax.series.outputToken": "Output Tokens",
+  "plugin.MiniMax.series.cacheReadToken": "Cache Read",
+
   "plugin.MiniMax.mini.ring": "Quota Ring",
   "plugin.MiniMax.mini.text": "Usage Text",
   "plugin.MiniMax.mini.bar": "Daily Token Bar"

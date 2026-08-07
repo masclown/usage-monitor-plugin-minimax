@@ -22,6 +22,12 @@
   "plugin.MiniMax.group.miniDailyTokens": "每日Token走势",
   "plugin.MiniMax.group.cacheHeatmap": "每日Token用量",
 
+  "plugin.MiniMax.group.taskbar5h": "5h 限额",
+  "plugin.MiniMax.group.taskbarWeekly": "本周限额",
+  "plugin.MiniMax.series.inputToken": "输入 Token",
+  "plugin.MiniMax.series.outputToken": "输出 Token",
+  "plugin.MiniMax.series.cacheReadToken": "缓存读取",
+
   "plugin.MiniMax.mini.ring": "限额圆环",
   "plugin.MiniMax.mini.text": "用量文本",
   "plugin.MiniMax.mini.bar": "每日Token柱状图"
