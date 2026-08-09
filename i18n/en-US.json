@@ -1,4 +1,5 @@
 {
+  "plugin.MiniMax.login.button": "🌐 Get MiniMax Login",
   "plugin.MiniMax.field.ApiKey.name": "API Key",
   "plugin.MiniMax.field.ApiKey.placeholder": "Enter API Key",
   "plugin.MiniMax.field.Region.name": "API Region",

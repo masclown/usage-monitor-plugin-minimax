@@ -21,7 +21,7 @@
     "loginUrl": "https://platform.minimaxi.com",
     "cookieDomainFilters": [ "minimaxi.com", "api.minimaxi.com", "api.minimax.io" ],
     "loginTimeout": "00:02:00",
-    "uiButtonText": "Get MiniMax login state",
+    "uiButtonText": "i18n:plugin.MiniMax.login.button",
     "validateUrl": "https://platform.minimaxi.com/console/usage",
     "requiredCookieDomain": "minimaxi.com",
     "requiredCookieNames": [ "_token" ],
@@ -117,6 +117,14 @@
       },
       {
         "urlMatch": "usage_summary",
+        "mode": "http",
+        "fallback": true,
+        "method": "GET",
+        "urlTemplate": "https://www.minimaxi.com/backend/account/token_plan/usage_summary",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
         "fields": [
           { "path": "$.total_days", "target": "total_days", "transform": "parseNumber" },
           { "path": "$.active_days", "target": "active_days", "transform": "parseNumber" },
@@ -171,6 +179,14 @@
       },
       {
         "urlMatch": "token_plan_credit",
+        "mode": "http",
+        "fallback": true,
+        "method": "GET",
+        "urlTemplate": "https://www.minimaxi.com/backend/account/token_plan_credit",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
         "fields": [
           { "path": "$.remaining_credits", "target": "remaining_credits", "transform": "parseNumber" },
           { "path": "$.total_credits", "target": "total_credits", "transform": "parseNumber" },
@@ -246,10 +262,11 @@
         "display": "i18n:plugin.MiniMax.chart.overview",
         "kind": "Number",
         "defaultOrder": 1,
+        "tooltip": { "fields": [ "used_tokens", "usage_ranking_percent", "active_days", "total_days", "monthly_token_usage" ] },
         "dataGroups": [
           { "id": "sdk.template.cumulativeUsage" },
           { "id": "sdk.template.activeDays" },
-          { "id": "sdk.template.creditsBalance" }
+          { "id": "sdk.template.monthlyTokenUsage" }
         ]
       },
       {

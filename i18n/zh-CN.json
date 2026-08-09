@@ -1,4 +1,5 @@
 {
+  "plugin.MiniMax.login.button": "🌐 获取 MiniMax 登录态",
   "plugin.MiniMax.field.ApiKey.name": "API Key",
   "plugin.MiniMax.field.ApiKey.placeholder": "请输入 API Key",
   "plugin.MiniMax.field.Region.name": "接口区域",
