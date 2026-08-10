@@ -236,8 +236,7 @@
     "trayTooltip": {
       "rows": [
         { "fieldName": "__provider_name__" },
-        { "fieldName": "five_hour_used_percent" },
-        { "fieldName": "weekly_used_percent", "separatorAfter": true },
+        { "kind": "bar", "chartRef": "mm.chart.usage_bar" },
         { "fieldName": "__refresh_countdown__" }
       ]
     },
@@ -265,6 +264,7 @@
         "tooltip": { "fields": [ "used_tokens", "usage_ranking_percent", "active_days", "total_days", "monthly_token_usage" ] },
         "dataGroups": [
           { "id": "sdk.template.cumulativeUsage" },
+          { "id": "sdk.template.usageRanking" },
           { "id": "sdk.template.activeDays" },
           { "id": "sdk.template.monthlyTokenUsage" }
         ]
