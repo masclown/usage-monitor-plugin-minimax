@@ -17,6 +17,7 @@
   "plugin.MiniMax.chart.dailyToken": "Daily Token",
   "plugin.MiniMax.chart.dailyTokenCurve": "Daily Token Curve",
   "plugin.MiniMax.chart.cacheHeatmap": "Cache Heatmap",
+  "plugin.MiniMax.chart.rankingTrend": "Ranking Trend",
 
   "plugin.MiniMax.group.quotaVideo": "Video Gift",
   "plugin.MiniMax.group.dailyTokenStacked": "Daily Token Split",

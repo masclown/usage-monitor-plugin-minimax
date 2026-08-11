@@ -371,6 +371,27 @@
             ]
           }
         ]
+      },
+      {
+        "chartId": "mm.chart.ranking_curve",
+        "display": "i18n:plugin.MiniMax.chart.rankingTrend",
+        "kind": "Curve",
+        "defaultOrder": 7,
+        "slicer": {
+          "mode": "Period",
+          "position": "TopRight",
+          "interaction": "Button",
+          "timeRanges": ["Last7Days", "Last15Days", "Last30Days"],
+          "default": "Last30Days"
+        },
+        "tooltip": { "fields": ["__date__", "usage_ranking_percent"] },
+        "dataGroups": [{
+          "id": "sdk.template.usageRanking",
+          "fields": [
+            { "fieldName": "recorded_at", "role": "Meta" },
+            { "fieldName": "usage_ranking_percent", "role": "Value" }
+          ]
+        }]
       }
     ]
   },

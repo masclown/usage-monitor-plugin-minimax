@@ -17,6 +17,7 @@
   "plugin.MiniMax.chart.dailyToken": "每日Token",
   "plugin.MiniMax.chart.dailyTokenCurve": "每日Token曲线",
   "plugin.MiniMax.chart.cacheHeatmap": "缓存热力图",
+  "plugin.MiniMax.chart.rankingTrend": "排名趋势",
 
   "plugin.MiniMax.group.quotaVideo": "视频赠送",
   "plugin.MiniMax.group.dailyTokenStacked": "每日Token拆分",
