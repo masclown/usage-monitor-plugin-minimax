@@ -196,12 +196,67 @@
           {
             "itemsPath": "$.balance_breakdown.buckets",
             "mode": "objects",
-            "target": "balance_breakdown",
+            "target": "quota_rows",
             "itemFields": [
-              { "literalValue": "subscription", "target": "quota_type" },
+              { "path": "$.order_id_prefix", "target": "quota_type", "transform": "trim" },
               { "path": "$.order_id_prefix", "target": "display_name", "transform": "trim" },
               { "path": "$.balance", "target": "remaining", "transform": "parseNumber" },
               { "path": "$.expire_time_ms", "target": "expires_at", "transform": "fromUnixMs" }
+            ]
+          },
+          {
+            "itemsPath": "$.credit_packages_details",
+            "mode": "objects",
+            "target": "quota_rows",
+            "append": true,
+            "itemFields": [
+              { "path": "$.combo_type", "target": "quota_type", "transform": "trim", "valueMap": { "8": "gift" } },
+              { "path": "$.package_name", "target": "display_name", "transform": "trim" },
+              { "path": "$.effective_time", "target": "acquired_at", "transform": "fromUnixMs" },
+              { "path": "$.total_count", "target": "limit", "transform": "parseNumber" },
+              { "path": "$.usage_count", "target": "used", "transform": "parseNumber" },
+              { "path": "$.remains_count", "target": "remaining", "transform": "parseNumber" },
+              { "path": "$.expiration_time", "target": "expires_at", "transform": "fromUnixMs" }
+            ]
+          }
+        ]
+      },
+      {
+        "urlMatch": "account/amount",
+        "mode": "http",
+        "method": "GET",
+        "urlTemplate": "https://www.minimaxi.com/account/amount?page=1&limit=100&aggregate=false",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "pagination": {
+          "mode": "timeWindow",
+          "itemsProperty": "charge_records",
+          "pageParam": "page",
+          "pageSizeParam": "limit",
+          "pageSize": 100,
+          "windowStartParam": "start_date",
+          "windowEndParam": "end_date",
+          "windowTimeFormat": "yyyy-MM-dd",
+          "windowSpanDays": 30,
+          "backfillDaysTemplate": "{config:BackfillDays}"
+        },
+        "arrays": [
+          {
+            "itemsPath": "$.charge_records",
+            "mode": "objects",
+            "target": "request_detail",
+            "itemFields": [
+              { "path": "$.created_at", "target": "request_id", "transform": "trim", "syntheticKey": true },
+              { "path": "$.created_at", "target": "occurred_at", "transform": "fromUnixMs" },
+              { "path": "$.api_token_name", "target": "channel", "transform": "trim" },
+              { "path": "$.model", "target": "model", "transform": "trim" },
+              { "path": "$.consume_token", "target": "token", "transform": "parseNumber" },
+              { "path": "$.consume_cash", "target": "cost", "transform": "parseNumber" },
+              { "path": "$.method", "target": "operation", "transform": "trim" },
+              { "path": "$.consume_time", "target": "task_type", "transform": "trim" },
+              { "path": "$.status", "target": "request_status", "transform": "trim" }
             ]
           }
         ]
@@ -395,6 +450,51 @@
         "yAxisDynamicMode": "percent",
         "yAxisDynamicPercent": 5,
         "yAxisDynamicFixedLimit": 1
+      },
+      {
+        "chartId": "mm.chart.credit_grant",
+        "display": "i18n:plugin.MiniMax.chart.creditGrant",
+        "kind": "StackedBar",
+        "defaultOrder": 8,
+        "detailSource": "quota_rows",
+        "detailGroupBy": "quota_type",
+        "detailValueField": "limit",
+        "detailOp": "sum",
+        "seriesDisplayNames": {
+          "gift": "i18n:plugin.MiniMax.series.gift",
+          "purchase": "i18n:plugin.MiniMax.series.purchase",
+          "subscription": "i18n:plugin.MiniMax.series.subscription"
+        },
+        "colors": ["#2ADB5C", "#1A88FF", "#FFC104"],
+        "tooltip": { "fields": ["__date__", "remaining_credits", "total_credits"] },
+        "dataGroups": [
+          { "id": "mm.grant.credit", "display": "i18n:plugin.MiniMax.group.creditGrant", "fields": [
+            { "fieldName": "limit", "role": "Value" }
+          ] }
+        ]
+      },
+      {
+        "chartId": "mm.chart.credit_balance_trend",
+        "display": "i18n:plugin.MiniMax.chart.creditBalanceTrend",
+        "kind": "Curve",
+        "defaultOrder": 9,
+        "slicer": {
+          "mode": "Period",
+          "position": "TopRight",
+          "interaction": "Button",
+          "timeRanges": ["Last7Days", "Last15Days", "Last30Days"],
+          "default": "Last30Days"
+        },
+        "tooltip": { "fields": ["__date__", "remaining_credits"] },
+        "colors": ["#2ADB5C"],
+        "dataGroups": [{
+          "id": "sdk.template.creditsBalance",
+          "display": "i18n:plugin.MiniMax.group.creditBalanceTrend",
+          "fields": [
+            { "fieldName": "recorded_at", "role": "Meta" },
+            { "fieldName": "remaining_credits", "role": "Value" }
+          ]
+        }]
       }
     ]
   },
