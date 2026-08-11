@@ -391,7 +391,10 @@
             { "fieldName": "recorded_at", "role": "Meta" },
             { "fieldName": "usage_ranking_percent", "role": "Value" }
           ]
-        }]
+        }],
+        "yAxisDynamicMode": "percent",
+        "yAxisDynamicPercent": 5,
+        "yAxisDynamicFixedLimit": 1
       }
     ]
   },
