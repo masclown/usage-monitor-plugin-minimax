@@ -9,6 +9,7 @@
   "plugin.MiniMax.field.ShowVideoWeeklyBar.name": "Show Video Gift Weekly Bar",
   "plugin.MiniMax.guidance.credential": "Please configure API Key in settings",
   "plugin.MiniMax.guidance.authInvalid": "API Key is invalid, please check in settings",
+  "plugin.MiniMax.guidance.networkUnreachable": "Cannot reach MiniMax APIs, please check network or proxy/VPN settings",
   "plugin.MiniMax.guidance.fallback": "Please configure MiniMax permissions in settings",
 
   "plugin.MiniMax.chart.overview": "MiniMax Overview",

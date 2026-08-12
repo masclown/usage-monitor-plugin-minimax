@@ -9,6 +9,7 @@
   "plugin.MiniMax.field.ShowVideoWeeklyBar.name": "显示 视频赠送 本周 进度条",
   "plugin.MiniMax.guidance.credential": "请进入设置界面来配置 API Key",
   "plugin.MiniMax.guidance.authInvalid": "API Key 无效，请进入设置检查",
+  "plugin.MiniMax.guidance.networkUnreachable": "网络无法访问 MiniMax 接口，请检查网络连接、代理/VPN 是否正常",
   "plugin.MiniMax.guidance.fallback": "请进入设置界面来配置 MiniMax 的权限",
 
   "plugin.MiniMax.chart.overview": "MiniMax概览",

@@ -40,6 +40,7 @@
   "errorGuidance": [
     { "matchCodes": [ "credential_missing", "config_missing" ], "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.credential" },
     { "matchCodes": [ "auth_invalid", "data_empty" ], "matchKeywords": [ "1004", "login fail" ], "message": "i18n:plugin.MiniMax.guidance.authInvalid" },
+    { "matchCodes": [ "network_unreachable", "network_error", "timeout" ], "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.networkUnreachable" },
     { "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.fallback" }
   ],
   "usageUrls": {
