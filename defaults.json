@@ -270,8 +270,9 @@
     "computed": [
       { "target": "video_used_count", "op": "subtract", "operands": ["video_total_count", "five_hour_video_remaining"] },
       { "target": "weekly_video_used", "op": "subtract", "operands": ["weekly_video_total", "weekly_video_remaining"] },
-      { "target": "video_quota", "op": "coalesce", "operands": ["video_used_count"], "whenPresent": "video_used_count" },
-      { "target": "video_quota_limit", "op": "coalesce", "operands": ["video_total_count"], "whenPresent": "video_total_count" },
+      // F-29a/F-29b video_quota / video_quota_limit 已下线（2026-08-13）：
+      // 两个字段分别由 video_used_count / video_total_count 经 coalesce 派生（数据流重复），
+      // 视频进度条改走"分子/分母"模式（DeclarativeChartBuilder 自动归一化 used/total 为百分比）。
       { "target": "subscription_tier", "op": "coalesce", "operands": ["subscription_raw"], "whenPresent": "subscription_raw" },
       { "target": "subscription_active", "op": "constant", "value": true, "whenPresent": "subscription_raw" },
       { "target": "monthly_token_usage", "op": "sumDailyStats", "column": "token_total", "window": "monthToDate" },
@@ -331,7 +332,7 @@
         "kind": "Bar",
         "defaultOrder": 2,
         "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.bar.5h" },
-        "tooltip": { "fields": ["__field_name__", "five_hour_used_percent", "weekly_used_percent", "video_quota"] },
+        "tooltip": { "fields": ["__field_name__", "five_hour_used_percent", "weekly_used_percent", "video_used_count"] },
         "colorTiers": { "ref": "global:usage-tier-default" },
         "dataGroups": [
           { "id": "sdk.template.quota5h" },
