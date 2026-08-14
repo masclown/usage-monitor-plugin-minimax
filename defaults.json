@@ -537,7 +537,7 @@
         "kind": "MiniBarChart",
         "width": 100,
         "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.mini.bar.tokens" },
-        "tooltip": { "fields": ["__provider_name__", "__refresh_countdown__"] },
+        "tooltip": { "fields": ["__date__", "__provider_name__", "__refresh_countdown__"] },
         "dataGroups": [
           { "id": "mm.mini.bar.tokens", "display": "i18n:plugin.MiniMax.group.miniDailyTokens", "seriesKey": "mm.daily.tokens", "fields": [{ "fieldName": "daily_token_value", "role": "Value" }] }
         ]
