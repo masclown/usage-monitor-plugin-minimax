@@ -4,7 +4,7 @@
   "providerId": "MiniMax",
   "displayName": "MiniMax",
   "meta": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "author": "UsageMonitor",
     "description": "Query MiniMax Token Plan usage (5h / weekly windows) with daily model breakdown",
     "iconUrl": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Light.png",

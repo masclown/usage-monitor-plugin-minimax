@@ -1,5 +1,10 @@
 # Changelog
 
+## usage-monitor-plugin-minimax 2.2.0 (2026-09-05)
+
+- 修复多圆环图数据组默认勾选：新增插件首次启用时默认全选所有数据组，避免退化为单环。
+- `mm.mini.multiRing` 声明保持不变，版本递增以区分此前同版本号但旧内容（无多圆环图）的内置插件。
+
 ## usage-monitor-plugin-minimax 2.1.0 (2026-09-05)
 
 - `supportedTables` 扩展到 `[1, 2]`，支持子日粒度数据表。
