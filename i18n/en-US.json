@@ -39,6 +39,7 @@
   "plugin.MiniMax.series.subscription": "Subscription Credits",
 
   "plugin.MiniMax.mini.ring": "Quota Ring",
+  "plugin.MiniMax.mini.multiRing": "Multi Quota Rings",
   "plugin.MiniMax.mini.text": "Usage Text",
   "plugin.MiniMax.mini.bar": "Daily Token Bar"
 }
