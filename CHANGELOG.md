@@ -1,5 +1,9 @@
 # Changelog
 
+## usage-monitor-plugin-minimax 2.3.0 (2026-09-05)
+
+- 移除 meta.iconUrl / meta.iconUrlDark，logo 改为运行时从网页 favicon 抓取（宿主按主题选择可渲染资源）。
+
 ## usage-monitor-plugin-minimax 2.2.0 (2026-09-05)
 
 - 修复多圆环图数据组默认勾选：新增插件首次启用时默认全选所有数据组，避免退化为单环。

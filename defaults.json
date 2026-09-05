@@ -4,11 +4,9 @@
   "providerId": "MiniMax",
   "displayName": "MiniMax",
   "meta": {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "author": "UsageMonitor",
-    "description": "Query MiniMax Token Plan usage (5h / weekly windows) with daily model breakdown",
-    "iconUrl": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Light.png",
-    "iconUrlDark": "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-01/main/figures/MiniMaxLogo-Dark.png"
+    "description": "Query MiniMax Token Plan usage (5h / weekly windows) with daily model breakdown"
   },
   "credentialDomains": [ "platform.minimaxi.com", "api.minimaxi.com", "platform.minimax.io" ],
   "metadata": {
