@@ -9,10 +9,11 @@
   "plugin.MiniMax.field.ShowVideoWeeklyBar.name": "显示 视频赠送 本周 进度条",
   "plugin.MiniMax.guidance.credential": "请进入设置界面来配置 API Key",
   "plugin.MiniMax.guidance.authInvalid": "API Key 无效，请进入设置检查",
+  "plugin.MiniMax.guidance.serverIssue": "MiniMax 服务端或接口参数类错误（非登录问题），可稍后重试；持续出现请查看日志",
   "plugin.MiniMax.guidance.networkUnreachable": "网络无法访问 MiniMax 接口，请检查网络连接、代理/VPN 是否正常",
   "plugin.MiniMax.guidance.fallback": "请进入设置界面来配置 MiniMax 的权限",
 
-  "plugin.MiniMax.chart.overview": "MiniMax概览",
+  "plugin.MiniMax.chart.overview": "概览",
   "plugin.MiniMax.chart.quotaUsage": "配额用量",
   "plugin.MiniMax.chart.tokenTrend": "Token趋势",
   "plugin.MiniMax.chart.dailyToken": "每日Token",
@@ -28,8 +29,11 @@
   "plugin.MiniMax.group.cacheHeatmap": "每日Token用量",
   "plugin.MiniMax.group.creditGrant": "积分获取",
   "plugin.MiniMax.group.creditBalanceTrend": "积分余额",
+  "plugin.MiniMax.group.windowTotal": "取数窗口合计",
 
   "plugin.MiniMax.group.taskbar5h": "5h 限额",
+  "plugin.MiniMax.group.windowToken30d": "近30天Token",
+  "plugin.MiniMax.group.resetCards": "可用重置卡",
   "plugin.MiniMax.group.taskbarWeekly": "本周限额",
   "plugin.MiniMax.series.inputToken": "输入 Token",
   "plugin.MiniMax.series.outputToken": "输出 Token",
@@ -40,6 +44,8 @@
 
   "plugin.MiniMax.mini.ring": "限额圆环",
   "plugin.MiniMax.mini.multiRing": "限额多圆环",
+  "plugin.MiniMax.mini.groupBars": "限额分组柱状图",
+    "plugin.MiniMax.mini.progressBars": "限额多进度条",
   "plugin.MiniMax.mini.text": "用量文本",
   "plugin.MiniMax.mini.bar": "每日Token柱状图"
 }

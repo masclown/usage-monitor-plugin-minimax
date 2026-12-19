@@ -9,10 +9,11 @@
   "plugin.MiniMax.field.ShowVideoWeeklyBar.name": "Show Video Gift Weekly Bar",
   "plugin.MiniMax.guidance.credential": "Please configure API Key in settings",
   "plugin.MiniMax.guidance.authInvalid": "API Key is invalid, please check in settings",
+  "plugin.MiniMax.guidance.serverIssue": "MiniMax server-side or parameter error (not a login issue); retry later, check logs if it persists",
   "plugin.MiniMax.guidance.networkUnreachable": "Cannot reach MiniMax APIs, please check network or proxy/VPN settings",
   "plugin.MiniMax.guidance.fallback": "Please configure MiniMax permissions in settings",
 
-  "plugin.MiniMax.chart.overview": "MiniMax Overview",
+  "plugin.MiniMax.chart.overview": "Overview",
   "plugin.MiniMax.chart.quotaUsage": "Quota Usage",
   "plugin.MiniMax.chart.tokenTrend": "Token Trend",
   "plugin.MiniMax.chart.dailyToken": "Daily Token",
@@ -28,8 +29,11 @@
   "plugin.MiniMax.group.cacheHeatmap": "Daily Token Usage",
   "plugin.MiniMax.group.creditGrant": "Credit Grant",
   "plugin.MiniMax.group.creditBalanceTrend": "Credit Balance",
+  "plugin.MiniMax.group.windowTotal": "Fetch Window Total",
 
   "plugin.MiniMax.group.taskbar5h": "5h Quota",
+  "plugin.MiniMax.group.windowToken30d": "Last 30d Tokens",
+  "plugin.MiniMax.group.resetCards": "Available reset cards",
   "plugin.MiniMax.group.taskbarWeekly": "Weekly Quota",
   "plugin.MiniMax.series.inputToken": "Input Tokens",
   "plugin.MiniMax.series.outputToken": "Output Tokens",
@@ -40,6 +44,8 @@
 
   "plugin.MiniMax.mini.ring": "Quota Ring",
   "plugin.MiniMax.mini.multiRing": "Multi Quota Rings",
+  "plugin.MiniMax.mini.groupBars": "Quota Group Bars",
+    "plugin.MiniMax.mini.progressBars": "Quota Multi Progress Bars",
   "plugin.MiniMax.mini.text": "Usage Text",
   "plugin.MiniMax.mini.bar": "Daily Token Bar"
 }

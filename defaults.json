@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "minSdkVersion": "0.48.0",
+  "minSdkVersion": "0.97.0",
   "providerId": "MiniMax",
   "displayName": "MiniMax",
   "meta": {
-    "version": "2.3.0",
+    "version": "2.4.0",
     "author": "UsageMonitor",
     "description": "Query MiniMax Token Plan usage (5h / weekly windows) with daily model breakdown"
   },
-  "credentialDomains": [ "platform.minimaxi.com", "api.minimaxi.com", "platform.minimax.io" ],
+  "credentialDomains": [ "platform.minimax.cn", "api.minimax.cn", "platform.minimax.io", "platform.minimax.cn" ],
   "metadata": {
     "supportedBuckets": [ "day", "week", "month" ],
     "fallbackBucket": "day",
@@ -16,15 +16,15 @@
     "availableSlicerFields": [ "model_name", "channel" ]
   },
   "loginConfig": {
-    "loginUrl": "https://platform.minimaxi.com",
-    "cookieDomainFilters": [ "minimaxi.com", "api.minimaxi.com", "api.minimax.io" ],
-    "loginTimeout": "00:02:00",
+    "loginUrl": "https://platform.minimax.cn",
+    "cookieDomainFilters": [ "minimax.cn", "api.minimax.cn", "api.minimax.io", "minimax.cn" ],
+    "loginTimeout": "00:05:00",
     "uiButtonText": "i18n:plugin.MiniMax.login.button",
-    "validateUrl": "https://platform.minimaxi.com/console/usage",
-    "requiredCookieDomain": "minimaxi.com",
+    "validateUrl": "https://platform.minimax.cn/console/usage",
+    "requiredCookieDomain": "minimax.cn",
     "requiredCookieNames": [ "_token" ],
     "loginUrlKeywords": [ "login", "unified-login", "signin", "sign-in", "signup", "register" ],
-    "loginSuccessHost": "platform.minimaxi.com",
+    "loginSuccessHost": "platform.minimax.cn",
     "loggedInPathKeywords": [ "/console/", "/user-center/", "/plan", "/usage" ]
   },
   "configFields": [
@@ -37,22 +37,24 @@
   ],
   "errorGuidance": [
     { "matchCodes": [ "credential_missing", "config_missing" ], "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.credential" },
-    { "matchCodes": [ "auth_invalid", "data_empty" ], "matchKeywords": [ "1004", "login fail" ], "message": "i18n:plugin.MiniMax.guidance.authInvalid" },
+    { "matchCodes": [ "auth_invalid", "data_empty" ], "matchKeywords": [ "1004", "login fail", "1016", "not login", "cookie is missing" ], "message": "i18n:plugin.MiniMax.guidance.authInvalid" },
+    { "matchKeywords": [ "strconv", "1000", "1033", "2013", "2016", "500" ], "message": "i18n:plugin.MiniMax.guidance.serverIssue" },
     { "matchCodes": [ "network_unreachable", "network_error", "timeout" ], "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.networkUnreachable" },
     { "matchKeywords": [], "message": "i18n:plugin.MiniMax.guidance.fallback" }
   ],
   "usageUrls": {
-    "zh-CN": "https://platform.minimaxi.com/console/usage",
+    "zh-CN": "https://platform.minimax.cn/console/usage",
     "en-US": "https://platform.minimax.io/console/usage",
     "ko-KR": "https://platform.minimax.io/ko/console/usage"
   },
   "fetch": {
     "capture": {
-      "navigateUrl": "https://platform.minimaxi.com/console/usage",
-      "cookieDomain": ".minimaxi.com",
+      "navigateUrl": "https://platform.minimax.cn/console/usage",
+      "cookieDomain": ".minimax.cn",
       "variantField": "Region",
       "variants": {
-        "Global": { "navigateUrl": "https://platform.minimax.io/console/usage", "cookieDomain": ".minimax.io" }
+        "Global": { "navigateUrl": "https://platform.minimax.io/console/usage", "cookieDomain": ".minimax.io" },
+        "Mainland": { "navigateUrl": "https://platform.minimax.cn/console/usage", "cookieDomain": ".minimax.cn" }
       }
     },
     "endpoints": [
@@ -63,6 +65,8 @@
             "itemsPath": "$.model_remains", "matchField": "model_name", "matchValue": "general",
             "fields": [
               { "path": "$.current_interval_used_percent", "target": "five_hour_used_percent", "transform": "parsePercent" },
+              // 无限档状态位（站点源码：status=3 画 ∞ 不画进度条，本无百分比概念；2 未采到样本不猜）
+              { "path": "$.current_interval_status", "target": "current_interval_status", "transform": "trim" },
               { "path": "$.current_weekly_used_percent", "target": "weekly_used_percent", "transform": "parsePercent" },
               { "path": "$.end_time", "target": "five_hour_reset_at", "transform": "fromUnixMs" },
               { "path": "$.weekly_end_time", "target": "weekly_reset_at", "transform": "fromUnixMs" }
@@ -74,7 +78,8 @@
               { "path": "$.current_interval_total_count", "target": "video_total_count", "transform": "parseNumber" },
               { "path": "$.current_interval_remains_count", "target": "five_hour_video_remaining", "transform": "parseNumber" },
               { "path": "$.current_weekly_total_count", "target": "weekly_video_total", "transform": "parseNumber" },
-              { "path": "$.current_weekly_remains_count", "target": "weekly_video_remaining", "transform": "parseNumber" }
+              { "path": "$.current_weekly_remains_count", "target": "weekly_video_remaining", "transform": "parseNumber" },
+              { "path": "$.end_time", "target": "video_reset_at", "transform": "fromUnixMs" }
             ]
           }
         ]
@@ -84,7 +89,12 @@
         "mode": "http",
         "fallback": true,
         "method": "GET",
-        "urlTemplate": "https://www.minimaxi.com/backend/account/token_plan/remains_percent",
+        // 业务失败判定（无凭据实测形态）：HTTP 200 装 base_resp.status_code（1016 invalid api key / 1004 cookie is missing），
+        // 不声明时 200 一律算成功，登录过期发现不了；0 是正常码不在集合内，不会误伤。
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan/remains_percent",
         "headers": {
           "Cookie": "{cookieHeader}",
           "x-group-id": "{cookie:minimax_group_id_v2}"
@@ -94,6 +104,8 @@
             "itemsPath": "$.model_remains", "matchField": "model_name", "matchValue": "general",
             "fields": [
               { "path": "$.current_interval_used_percent", "target": "five_hour_used_percent", "transform": "parsePercent" },
+              // 无限档状态位（站点源码：status=3 画 ∞ 不画进度条，本无百分比概念；2 未采到样本不猜）
+              { "path": "$.current_interval_status", "target": "current_interval_status", "transform": "trim" },
               { "path": "$.current_weekly_used_percent", "target": "weekly_used_percent", "transform": "parsePercent" },
               { "path": "$.end_time", "target": "five_hour_reset_at", "transform": "fromUnixMs" },
               { "path": "$.weekly_end_time", "target": "weekly_reset_at", "transform": "fromUnixMs" }
@@ -105,13 +117,14 @@
         "urlMatch": "cycle_audio_resource_package",
         "mode": "http",
         "method": "GET",
-        "urlTemplate": "https://www.minimaxi.com/v1/api/openplatform/charge/combo/cycle_audio_resource_package?biz_line=2&cycle_type=3&resource_package_type=7",
+        "urlTemplate": "https://www.minimax.cn/v1/api/openplatform/charge/combo/cycle_audio_resource_package?biz_line=2&cycle_type=3&resource_package_type=7",
         "headers": {
           "Cookie": "{cookieHeader}",
           "x-group-id": "{cookie:minimax_group_id_v2}"
         },
         "fields": [
-          { "path": "$.current_subscribe.current_subscribe_end_time_ts", "target": "subscription_end_at", "transform": "fromUnixMs" }
+          { "path": "$.current_subscribe.current_subscribe_end_time_ts", "target": "subscription_end_at", "transform": "fromUnixMs" },
+          { "path": "$.current_subscribe.current_subscribe_title", "target": "subscription_tier", "transform": "trim" }
         ]
       },
       {
@@ -119,7 +132,7 @@
         "mode": "http",
         "fallback": true,
         "method": "GET",
-        "urlTemplate": "https://www.minimaxi.com/backend/account/token_plan/usage_summary",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan/usage_summary",
         "headers": {
           "Cookie": "{cookieHeader}",
           "x-group-id": "{cookie:minimax_group_id_v2}"
@@ -142,6 +155,10 @@
             // DeclarativeCaptureExecutor 无 append 时覆盖（extras[arr.Target]=rows），后者覆盖前者；
             // 卡片 mm.chart.daily_tokens_stacked 走 seriesPivot 三键（categories/series_names/matrix），
             // 故 objects 版行数据全仓库无消费者属冗余。seriesPivot 版作为唯一 model_daily 写入者保留。
+            // 口径修复（2026-09-16，探针实测）：系列只保留 输入+输出，使堆叠逐日合计 = day 级 total_token
+            //（净计 = 网页「调用量」口径，9/15=348.91M）。cache_read_token 是 input 内的缓存命中部分
+            //（cache_hit_percent = cache_read/input），作为第三系列叠加会把合计推成毛口径（9/15=683.37M）；
+            // 缓存维度由 cache_heatmap（命中率）承担。
             "itemsPath": "$.date_model_usage",
             "mode": "seriesPivot",
             "orientation": "categoriesOuter",
@@ -149,28 +166,67 @@
             "target": "model_daily",
             "itemFields": [
               { "path": "$.input_token", "target": "input_token", "transform": "parseNumber", "elementType": "double" },
-              { "path": "$.output_token", "target": "output_token", "transform": "parseNumber", "elementType": "double" },
-              { "path": "$.cache_read_token", "target": "cache_read_token", "transform": "parseNumber", "elementType": "double" }
+              { "path": "$.output_token", "target": "output_token", "transform": "parseNumber", "elementType": "double" }
             ]
           },
           {
+            // 口径修复（2026-09-16，探针实测）：daily_token 改 groupPivot 直取 day 级 total_token
+            //（= total_input + total_output 净计，网页「调用量」口径）。原 seriesPivot+nestedItems=models
+            // 使路径 $.total_token 落在 model 级（毛合计 = input+output+cache_read，缓存命中部分被重复计入），
+            // 曲线图 9/15 显示 683.37M 而网页净计 348.91M。groupPivot 对平铺日期对象逐日取值并产出
+            // daily_token_categories/_series_names/_matrix 三元组 + daily_token_value 逐日列表，消费方不变。
             "itemsPath": "$.date_model_usage",
-            "mode": "seriesPivot",
-            "orientation": "categoriesOuter",
-            "nestedItems": "models",
+            "mode": "groupPivot",
+            "op": "sum",
+            "dateField": "date",
+            "bucket": "day",
             "target": "daily_token",
             "itemFields": [
               { "path": "$.total_token", "target": "daily_token_value", "transform": "parseNumber", "elementType": "double" }
             ]
+          },
+          {
+            // 数据健康度修复（2026-09-14）：逐日 cache_hit_percent 按日聚合转置，产出
+            // daily_cache_hit_categories/_series_names/_matrix（+ daily_cache_hit_value 逐日列表）。
+            // 2026-09-16 起消费方为共享 VM 管线的逐日缓存命中率（折线 tooltip + 热力图对比行，网页口径），
+            // 不再被 cache_heatmap 槽位四键消费（四键已撤除，热力图回卡片级网页口径）。
+            "itemsPath": "$.date_model_usage",
+            "mode": "groupPivot",
+            "op": "sum",
+            "dateField": "date",
+            "bucket": "day",
+            "target": "daily_cache_hit",
+            "itemFields": [
+              { "path": "$.cache_hit_percent", "target": "daily_cache_hit_value", "transform": "parsePercent", "elementType": "double" }
+            ]
           }
         ]
+      },
+      {
+        // 零积分时 token_plan_credit 会省略 credit_packages_details；业务组接口只提供账号身份兜底，不产业务指标。
+        "urlMatch": "group/list",
+        "mode": "http",
+        "method": "GET",
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/group/list",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": []
       },
       {
         "urlMatch": "token_plan_credit",
         "mode": "http",
         "fallback": true,
         "method": "GET",
-        "urlTemplate": "https://www.minimaxi.com/backend/account/token_plan_credit",
+        // 业务失败判定（无凭据实测形态）：HTTP 200 装 base_resp.status_code=1004 "cookie is missing, log in again"。
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan_credit",
         "headers": {
           "Cookie": "{cookieHeader}",
           "x-group-id": "{cookie:minimax_group_id_v2}"
@@ -199,7 +255,8 @@
             "append": true,
             "itemFields": [
               { "path": "$.combo_type", "target": "quota_type", "transform": "trim", "valueMap": { "8": "gift" } },
-              { "path": "$.package_name", "target": "display_name", "transform": "trim" },
+              // 包名取 display_name（2026-10-26 实测 package_name 连续 9 轮空串，真名在 display_name）
+              { "path": "$.display_name", "target": "display_name", "transform": "trim" },
               { "path": "$.effective_time", "target": "acquired_at", "transform": "fromUnixMs" },
               { "path": "$.total_count", "target": "limit", "transform": "parseNumber" },
               { "path": "$.usage_count", "target": "used", "transform": "parseNumber" },
@@ -210,10 +267,42 @@
         ]
       },
       {
+        // 重置额度卡（「重置额度」弹窗数据源，2026-10-11 首见、10-17 重放 total=11）：
+        // 一行一卡写额度与包表（card_id 作真实编号 → 槽位跨轮稳定），total 作主表计数落 reset_card_count。
+        "urlMatch": "reset_card/list",
+        "mode": "http",
+        "method": "GET",
+        "urlTemplate": "https://www.minimax.cn/backend/account/reset_card/list?page=1&size=50",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": [
+          { "path": "$.total", "target": "reset_card_count", "transform": "parseNumber" }
+        ],
+        "arrays": [
+          {
+            "itemsPath": "$.cards",
+            "mode": "objects",
+            "target": "quota_rows",
+            "append": true,
+            "itemFields": [
+              // 卡属赠送性质（表 CHECK 只收 subscription/purchase/gift）
+              { "literalValue": "gift", "target": "quota_type" },
+              { "path": "$.card_id", "target": "external_id", "transform": "trim" },
+              { "path": "$.source_type", "target": "display_name", "transform": "trim",
+                "valueMap": { "mcode_signin": "签到重置卡" } },
+              { "path": "$.create_time", "target": "acquired_at", "transform": "fromUnixMs" },
+              { "path": "$.expire_time", "target": "expires_at", "transform": "fromUnixMs" }
+            ]
+          }
+        ]
+      },
+      {
         "urlMatch": "account/amount",
         "mode": "http",
         "method": "GET",
-        "urlTemplate": "https://www.minimaxi.com/account/amount?page=1&limit=100&aggregate=false",
+        "urlTemplate": "https://www.minimax.cn/account/amount?page=1&limit=100&aggregate=false",
         "headers": {
           "Cookie": "{cookieHeader}",
           "x-group-id": "{cookie:minimax_group_id_v2}"
@@ -228,6 +317,9 @@
           "windowEndParam": "end_date",
           "windowTimeFormat": "yyyy-MM-dd",
           "windowSpanDays": 30,
+          // 小时桶 T+1 才出数（显式查今天必 0 行，2026-10-20 实测）：窗口上界止于昨日，
+          // 不再每轮白请求一个必空的今天窗；SDK 旋钮缺省 0=原行为逐字不变。
+          "windowEndOffsetDays": -1,
           "backfillDaysTemplate": "{config:BackfillDays}"
         },
         "arrays": [
@@ -238,21 +330,84 @@
             "itemFields": [
               { "path": "$.created_at", "target": "request_id", "transform": "trim", "syntheticKey": true },
               { "path": "$.created_at", "target": "occurred_at", "transform": "fromUnixMs" },
-              { "path": "$.api_token_name", "target": "channel", "transform": "trim" },
+              // 渠道空串归名（2026-10-21 实测：10 行空 api_token_name 全是 M3.1-Flash、金额 0，
+              // 与明细里"MiniMax Code"那批同源）——不归名会以无名系列混进渠道维度。
+              { "path": "$.api_token_name", "target": "channel", "transform": "trim",
+                "valueMap": { "": "MiniMax Code" } },
               { "path": "$.model", "target": "model", "transform": "trim" },
               { "path": "$.consume_token", "target": "token", "transform": "parseNumber" },
+              // 2026-10-17：逐笔流水补输入/输出拆分（consume_token 的两半，10-15 复核实测字段为字符串数字，如 "10598"/"7057"）
+              { "path": "$.consume_input_token", "target": "input_token", "transform": "parseNumber" },
+              { "path": "$.consume_output_token", "target": "output_token", "transform": "parseNumber" },
               { "path": "$.consume_cash", "target": "cost", "transform": "parseNumber" },
               { "path": "$.method", "target": "operation", "transform": "trim" },
+              // 语义挪用登记（2026-10-20）：consume_time 实为"小时区间串"（如 09:00-10:00），写进
+              // "任务类型"列是借用占位；created_at 才是桶起点（整小时）。改列属独立工单，不与窗口修复混笔。
               { "path": "$.consume_time", "target": "task_type", "transform": "trim" },
               { "path": "$.status", "target": "request_status", "transform": "trim" }
             ]
           }
         ]
+      },
+      {
+        // 窗口 Token 换源（2026-11 换源三件套）：逐笔流水断供（10-22 起站点清空）且带参形态隔夜摆动
+        // 500，窗口值改走 usage_overview 的 trend_total_token——15 轮复核前提复认：trend = Σ 全部
+        // 小时桶逐位成立，day/7d/30d 三窗现取可用。自然月口径（monthly_token_usage）不得用滚动
+        // 30 天冒充，维持流水 sumRequestDetail 不动。
+        "urlMatch": "usage_overview",
+        "mode": "http",
+        "method": "GET",
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan/usage_overview?period=day",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": [
+          { "path": "$.trend_total_token", "target": "window_token_1d", "transform": "parseNumber" }
+        ]
+      },
+      {
+        "urlMatch": "usage_overview",
+        "mode": "http",
+        "method": "GET",
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan/usage_overview?period=7d",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": [
+          { "path": "$.trend_total_token", "target": "window_token_7d", "transform": "parseNumber" }
+        ]
+      },
+      {
+        "urlMatch": "usage_overview",
+        "mode": "http",
+        "method": "GET",
+        "failureCodePath": "base_resp.status_code",
+        "failureCodes": ["1016", "1004"],
+        "failureMessagePath": "base_resp.status_msg",
+        "urlTemplate": "https://www.minimax.cn/backend/account/token_plan/usage_overview?period=30d",
+        "headers": {
+          "Cookie": "{cookieHeader}",
+          "x-group-id": "{cookie:minimax_group_id_v2}"
+        },
+        "fields": [
+          { "path": "$.trend_total_token", "target": "window_token_30d", "transform": "parseNumber" }
+        ]
       }
     ],
     "aggregates": [
       { "urlMatch": "usage_summary", "itemsPath": "$.date_model_usage", "op": "weightedAvg", "valuePath": "$.cache_hit_percent", "valueTransform": "parsePercent", "weightPath": "$.total_token", "target": "cache_hit_percent" },
-      { "urlMatch": "usage_summary", "itemsPath": "$.date_model_usage", "op": "sum", "valuePath": "$.total_token", "valueTransform": "parseNumber", "target": "used_tokens" }
+      // 2026-09-15 数据健康度修复：used_tokens 改用 request_detail 流水 sum token，绕过 usage_summary 9-04 后冻结问题。
+      // 口径注（2026-11-19）：这是"本轮取数窗口合计"（对整批翻页结果求和，随回补深度配置变化），
+      // 不是账号全期累计——卡片格标签已按此措辞（拍板记录：改措辞对齐口径）。
+      { "urlMatch": "account/amount", "itemsPath": "$.charge_records", "op": "sum", "valuePath": "$.consume_token", "valueTransform": "parseNumber", "target": "used_tokens" }
     ],
     "computed": [
       { "target": "video_used_count", "op": "subtract", "operands": ["video_total_count", "five_hour_video_remaining"] },
@@ -260,17 +415,31 @@
       // F-29a/F-29b video_quota / video_quota_limit 已下线（2026-08-13）：
       // 两个字段分别由 video_used_count / video_total_count 经 coalesce 派生（数据流重复），
       // 视频进度条改走"分子/分母"模式（DeclarativeChartBuilder 自动归一化 used/total 为百分比）。
-      { "target": "subscription_tier", "op": "coalesce", "operands": ["subscription_raw"], "whenPresent": "subscription_raw" },
+      { "target": "subscription_tier", "op": "coalesce", "operands": ["subscription_tier", "subscription_raw"] },
       // X-8 subscription_active 已下线（2026-08-13）：从 computed 段移除。
-      { "target": "monthly_token_usage", "op": "sumDailyStats", "column": "token_total", "window": "monthToDate" },
-      { "target": "window_token_1d", "op": "sumDailyStats", "column": "token_total", "window": "1d" },
-      { "target": "window_token_7d", "op": "sumDailyStats", "column": "token_total", "window": "7d" },
-      { "target": "window_token_30d", "op": "sumDailyStats", "column": "token_total", "window": "30d" }
+      // 数据健康度修复（2026-09-14）：4 个 token 派生值原走 sumDailyStats 读 usage_daily_stats
+      // （MiniMax 有流水后该表不再更新，值冻结）；改走流水 sumRequestDetail（Σ usage_request_detail.token），
+      // 与消费流水口径一致、随每轮刷新持续更新。
+      { "target": "monthly_token_usage", "op": "sumRequestDetail", "column": "token", "window": "30d" },
+      // 无限档判定（status=3 站点画 ∞ 不画进度条）：命中时把窗口百分比整键移除（"不产数"，
+      // 落库 NULL 与空聚合同形态），不再显示无意义百分数；status=2 不做猜测性处理。
+      { "target": "five_hour_used_percent", "op": "blankWhen", "operands": [ "five_hour_used_percent", "current_interval_status" ], "value": "3" }
+      // window_token_1d/7d/30d 已改由 usage_overview 端点直取 trend_total_token（2026-11 换源）；
+      // 原 sumRequestDetail 版随断供/摆动一起失效，整键移除（月度自然月口径保留流水版）。
     ],
     "dom": [
       { "tool": "jsFunction", "source": "() => { const els=Array.from(document.querySelectorAll('span,div,p')); const cands=els.map(x=>(x.textContent||'').trim()).filter(t=>t.length>0 && t.length<40 && (t.indexOf('·')>=0||t.indexOf('・')>=0) && (/Plan/.test(t)||t.indexOf('会员')>=0)); if(cands.length===0) return null; cands.sort((a,b)=>a.length-b.length); return cands[0]; }", "target": "subscription_raw" }
     ],
-    "accountId": { "urlMatch": "group/list", "path": "$.groups[0].group_id" }
+    // 11-30 拍板换源：主身份改走账号组接口（执行器优先 is_default 组），与既有业务组哈希桶同源、接回旧桶，
+    // 零积分不再断链；积分包内的业务组降为备用（历史口径来源）。default 桶旧数据不迁移，卡片历史不再显示；
+    // 如需合并旧桶另立迁移工单。
+    "accountId": {
+      "urlMatch": "group/list",
+      "path": "$.groups[0].group_id",
+      "fallbacks": [
+        { "urlMatch": "token_plan_credit", "path": "$.credit_packages_details[0].group_id" }
+      ]
+    }
   },
   "card": {
     "renderKinds": ["subscriptionTitle", "primaryBar", "weeklyBar", "videoProgress", "summary", "ranking", "credits"],
@@ -305,12 +474,24 @@
         "display": "i18n:plugin.MiniMax.chart.overview",
         "kind": "Number",
         "defaultOrder": 1,
-        "tooltip": { "fields": [ "used_tokens", "usage_ranking_percent", "active_days", "total_days", "monthly_token_usage" ] },
+        "tooltip": { "fields": [ "used_tokens", "usage_ranking_percent", "active_days", "total_days", "monthly_token_usage", "remaining_credits", "reset_card_count" ] },
         "dataGroups": [
-          { "id": "sdk.template.cumulativeUsage" },
+          // display 自带（2026-11-19 拍板：改措辞对齐口径）：used_tokens 是"本轮取数窗口合计"
+          // （随回溯天数配置变化），不是账号全期累计——通用模板的"累计用量"名实不符；
+          // 模板三家共用，改标签只覆盖本插件（display 机制与其它 group 同款）。
+          { "id": "sdk.template.cumulativeUsage", "display": "i18n:plugin.MiniMax.group.windowTotal" },
           { "id": "sdk.template.usageRanking" },
           { "id": "sdk.template.activeDays" },
-          { "id": "sdk.template.monthlyTokenUsage" }
+          { "id": "sdk.template.monthlyTokenUsage" },
+          // 2026-10-19 用户点名补上积分余额（积分制账本，token_plan_credit.remaining_credits 每轮刷新取值）
+          { "id": "sdk.template.creditsBalance" },
+          // 2026-09-15 数据健康度修复：与用量网页"近 30 天调用量"对齐
+          { "id": "mm.number.windowToken30d", "display": "i18n:plugin.MiniMax.group.windowToken30d", "fields": [{ "fieldName": "window_token_30d", "role": "Value" }] },
+          // 重置额度卡只留"可用张数"一格（2026-10-18 逐卡实测：MiniMax 只有一种"完全重置"卡，12 张全为
+          // source_type=mcode_signin，弹窗每行标签恒为"完全重置"；一张卡同时恢复 5 小时限额、周限额与视频当日限额）。
+          // 曾按"可用 / 近30天已用"分两格（接口的两个页签），用户裁决不留第二格，配套的 reset_card/flows 取数与
+          // reset_card_used_count 字段已一并撤掉。逐卡到期时间的展示仍是后续项。
+          { "id": "mm.number.resetCards", "display": "i18n:plugin.MiniMax.group.resetCards", "fields": [{ "fieldName": "reset_card_count", "role": "Value" }] }
         ]
       },
       {
@@ -335,18 +516,24 @@
         "categoriesField": "model_daily_categories",
         "seriesNamesField": "model_daily_series_names",
         "valuesMatrixField": "model_daily_matrix",
+        // 启动/取数失败时的同源兜底（2026-10-18）：流水表每行本来就有 input_token / output_token 两列，
+        // 一列一条序列即可复原本图，不需要把接口的按日汇总另存一张表。
+        // 逐日实测（10-10~10-17 八天）：流水按北京日聚合的输入/输出与网页「每日趋势」逐格整数完全相等。
+        // 优先级仍是本轮取数结果 &gt; 流水库——接口每轮给 168 天，流水按 BackfillDays 只回溯约 96 天。
+        "detailSeriesFields": [ "input_token", "output_token" ],
+        // 口径修复（2026-09-16，探针实测）：堆叠系列只保留 输入+输出，使逐日合计 = day 级 total_token
+        //（净计，网页「调用量」口径，9/15=348.91M）。cache_read_token 是 input 内的缓存命中部分，
+        // 计入系列会把合计推成毛口径（9/15=683.37M，近乎翻倍）；缓存维度由 cache_heatmap（命中率）承担。
         "seriesDisplayNames": {
           "input_token": "i18n:plugin.MiniMax.series.inputToken",
-          "output_token": "i18n:plugin.MiniMax.series.outputToken",
-          "cache_read_token": "i18n:plugin.MiniMax.series.cacheReadToken"
+          "output_token": "i18n:plugin.MiniMax.series.outputToken"
         },
         "unit": "tokens",
-        "colors": ["#FF810C", "#1A88FF", "#7C4DFF"],
+        "colors": ["#FF810C", "#1A88FF"],
         "dataGroups": [
           { "id": "mm.stacked.tokens", "display": "i18n:plugin.MiniMax.group.dailyTokenStacked", "fields": [
             { "fieldName": "input_token", "role": "Value" },
-            { "fieldName": "output_token", "role": "Value" },
-            { "fieldName": "cache_read_token", "role": "Value" }
+            { "fieldName": "output_token", "role": "Value" }
           ] }
         ]
       },
@@ -355,6 +542,11 @@
         "display": "i18n:plugin.MiniMax.chart.tokenTrend",
         "kind": "Line",
         "defaultOrder": 4,
+        // 数据源修复（2026-09-16）：声明三元组后，共享 VM 的折线/卡片热力图数据管线直读刷新 extras 的
+        // daily_token 三元组（day 级净计，随每轮刷新更新）。此前走 usage_daily_stats 读时聚合——
+        // MiniMax 自 09-05 起有消费流水，日级表不再写入，折线冻结在 09-04。
+        "categoriesField": "daily_token_categories",
+        "valuesMatrixField": "daily_token_matrix",
         "slicer": {
           "mode": "Period",
           "position": "TopRight",
@@ -399,7 +591,12 @@
         "display": "i18n:plugin.MiniMax.chart.cacheHeatmap",
         "kind": "HeatMap",
         "defaultOrder": 6,
-        "tooltip": { "fields": ["__date__", "daily_token_value"] },
+        // 网页口径回调（2026-09-16，探针实测）：对齐网页热力图 tooltip「日期 调用 X 缓存命中 Y%」——
+        // 主值 = 当日调用量（day 级净计），对比行 = 当日缓存命中率。P2b 的槽位级三元组方案（主值=命中率）
+        // 只能二选一且双端绑定不一致（Avalonia 槽位误绑卡片级路径显示冻结 Token），故撤除四键统一走
+        // 卡片级路径：数据由共享 VM 管线注入刷新 extras 的 daily_token 净计三元组 + daily_cache_hit
+        // 逐日命中率，不再读 09-05 起冻结的 usage_daily_stats；色阶沿用 heatMapTiers Token 绝对分档。
+        "tooltip": { "fields": ["__date__", "daily_token_value", "daily_cache_hit_value"] },
         "colorTiers": {
           "thresholds": [0, 30, 60, 80, 100],
           "colors": ["#F5F5F5", "#FFE082", "#FFB74D", "#E64A19", "#B71C1C"]
@@ -407,10 +604,10 @@
         "dataGroups": [
           {
             "id": "sdk.template.heatmap",
-            "queryRange": { "type": "LastDays", "days": 90 },
             "fields": [
               { "fieldName": "date", "role": "Meta" },
-              { "fieldName": "daily_token_value", "role": "Value" }
+              { "fieldName": "daily_token_value", "role": "Value" },
+              { "fieldName": "daily_cache_hit_value", "role": "Value" }
             ]
           }
         ]
@@ -435,6 +632,10 @@
             { "fieldName": "usage_ranking_percent", "role": "Value" }
           ]
         }],
+        // 排名反转（2026-09-14 数据健康度修复）：usage_ranking_percent 语义“越小越靠前”，
+        // 声明 Y 轴反转使排名靠前（数值小）显示在更高位置；数值保持原始排名值，
+        // Y 轴刻度与 tooltip 语义不受 100-x 改写污染。
+        "yAxisInverted": true,
         "yAxisDynamicMode": "percent",
         "yAxisDynamicPercent": 5,
         "yAxisDynamicFixedLimit": 1
@@ -466,6 +667,9 @@
         "display": "i18n:plugin.MiniMax.chart.creditBalanceTrend",
         "kind": "Curve",
         "defaultOrder": 9,
+        // 余额是"时点值"，一个桶里要的是最后一次快照，不是当天最大值（缺省会走 max，
+        // 于是当天充过一次值就把整天抬到那个高点，曲线读起来像被顶平）。
+        "op": "last",
         "slicer": {
           "mode": "Period",
           "position": "TopRight",
@@ -518,6 +722,31 @@
           { "id": "mm.taskbar.weekly", "display": "i18n:plugin.MiniMax.group.taskbarWeekly", "fields": [ { "fieldName": "weekly_used_percent", "role": "Value" } ] }
         ]
       },
+      // ===== MiniGroupBarChart：5h / 周用量分组柱状图（与多圆环同数据组，窄任务栏下数字可读性替代） =====
+      {
+        "chartId": "mm.mini.groupBars",
+        "display": "i18n:plugin.MiniMax.mini.groupBars",
+        "kind": "MiniGroupBarChart",
+        "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.taskbar.5h" },
+        "tooltip": { "fields": ["__provider_name__", "five_hour_used_percent", "weekly_used_percent", "__refresh_countdown__", "five_hour_reset_at", "weekly_reset_at"] },
+        "colorTiers": { "ref": "global:usage-tier-default" },
+        "dataGroups": [
+          { "id": "mm.taskbar.5h", "display": "i18n:plugin.MiniMax.group.taskbar5h", "fields": [ { "fieldName": "five_hour_used_percent", "role": "Value" } ] },
+          { "id": "mm.taskbar.weekly", "display": "i18n:plugin.MiniMax.group.taskbarWeekly", "fields": [ { "fieldName": "weekly_used_percent", "role": "Value" } ] }
+        ]
+      },
+      {
+        "chartId": "mm.mini.progressBars",
+        "display": "i18n:plugin.MiniMax.mini.progressBars",
+        "kind": "MiniMultiProgressBars",
+        "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.taskbar.5h" },
+        "tooltip": { "fields": ["__provider_name__", "five_hour_used_percent", "weekly_used_percent", "__refresh_countdown__", "five_hour_reset_at", "weekly_reset_at"] },
+        "colorTiers": { "ref": "global:usage-tier-default" },
+        "dataGroups": [
+          { "id": "mm.taskbar.5h", "display": "i18n:plugin.MiniMax.group.taskbar5h", "fields": [ { "fieldName": "five_hour_used_percent", "role": "Value" } ] },
+          { "id": "mm.taskbar.weekly", "display": "i18n:plugin.MiniMax.group.taskbarWeekly", "fields": [ { "fieldName": "weekly_used_percent", "role": "Value" } ] }
+        ]
+      },
       {
         "chartId": "mm.mini.text",
         "display": "i18n:plugin.MiniMax.mini.text",
@@ -537,7 +766,7 @@
         "slicer": { "mode": "DataGroup", "interaction": "Scroll", "default": "mm.mini.bar.tokens" },
         "tooltip": { "fields": ["__date__", "__provider_name__", "__refresh_countdown__"] },
         "dataGroups": [
-          { "id": "mm.mini.bar.tokens", "display": "i18n:plugin.MiniMax.group.miniDailyTokens", "seriesKey": "mm.daily.tokens", "fields": [{ "fieldName": "daily_token_value", "role": "Value" }] }
+          { "id": "mm.mini.bar.tokens", "display": "i18n:plugin.MiniMax.group.miniDailyTokens", "seriesKey": "mm.daily.tokens", "detailValueField": "token", "detailOp": "sum", "fields": [{ "fieldName": "daily_token_value", "role": "Value" }] }
         ]
       }
     ]

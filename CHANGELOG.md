@@ -1,5 +1,12 @@
 # Changelog
 
+## usage-monitor-plugin-minimax 2.4.0 (2026-12-19)
+
+- 登录与取数域整体迁移：loginUrl / validateUrl / loginSuccessHost / cookieDomainFilters / requiredCookieDomain / credentialDomains 从 platform.minimaxi.com 迁到 platform.minimax.cn（站点 302 迁移后旧域锚定导致登录判定与取数不稳）。
+- loginTimeout 2 分钟 → 5 分钟，重新登录判定等待更充裕。
+- 登录失效判定关键字增强：1016 / not login / cookie is missing 归入 auth_invalid 引导。
+- minSdkVersion 0.48.0 → 0.97.0：声明新增 MiniGroupBarChart / MiniMultiProgressBars 迷你图表类型，旧版宿主不识别未知图表枚举会整包加载失败，必须提高宿主版本闸。
+- i18n 新增与修正：服务端错误引导、取数窗口合计、近30天Token 等词条。
 ## usage-monitor-plugin-minimax 2.3.0 (2026-09-05)
 
 - 移除 meta.iconUrl / meta.iconUrlDark，logo 改为运行时从网页 favicon 抓取（宿主按主题选择可渲染资源）。
