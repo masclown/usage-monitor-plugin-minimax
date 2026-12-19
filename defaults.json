@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "minSdkVersion": "0.97.0",
+  "minSdkVersion": "0.100.0",
   "providerId": "MiniMax",
   "displayName": "MiniMax",
   "meta": {
-    "version": "2.4.0",
+    "version": "2.4.1",
     "author": "UsageMonitor",
     "description": "Query MiniMax Token Plan usage (5h / weekly windows) with daily model breakdown"
   },

@@ -1,5 +1,9 @@
 # Changelog
 
+## usage-monitor-plugin-minimax 2.4.1 (2026-12-19)
+
+- minSdkVersion 0.97.0 → 0.100.0：v2.4.0 声明使用了 blankWhen 门控置空算子（宿主 v0.100.0-beta 落地），旧标 0.97.0 会让 SDK 0.97.0–0.99.x 宿主静默忽略该算子，导致无限档窗口百分比口径漂移且无告警；按"新机制必须阻断旧宿主加载"约定提闸。仅版本闸调整，声明内容与 2.4.0 完全一致。
+
 ## usage-monitor-plugin-minimax 2.4.0 (2026-12-19)
 
 - 登录与取数域整体迁移：loginUrl / validateUrl / loginSuccessHost / cookieDomainFilters / requiredCookieDomain / credentialDomains 从 platform.minimaxi.com 迁到 platform.minimax.cn（站点 302 迁移后旧域锚定导致登录判定与取数不稳）。
